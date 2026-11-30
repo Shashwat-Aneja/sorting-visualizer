@@ -86,6 +86,29 @@ def counting_sort(arr, visualize=True, reverse=False):
     return arr
 
 
+def radix_sort(arr, visualize=True, reverse=False):
+    """Sort signed 64-bit integers using bounded base-256 digit passes."""
+    if len(arr) > MAX_INPUT_VALUES or any(isinstance(v, bool) or not isinstance(v, int) or not -(2**63) <= v < 2**63 for v in arr):
+        raise ValueError("Radix sort requires at most 100000 signed 64-bit integers.")
+    if not arr:
+        return arr
+    offset = -min(arr) if min(arr) < 0 else 0
+    keys = [value + offset for value in arr]
+    shift = 0
+    maximum = max(keys)
+    while shift == 0 or maximum >> shift:
+        buckets = [[] for _ in range(256)]
+        for key in keys:
+            buckets[(key >> shift) & 255].append(key)
+        keys = [key for bucket in buckets for key in bucket]
+        arr[:] = [key - offset for key in keys]
+        render_step(arr, f"Radix byte {shift // 8 + 1}", visualize)
+        shift += 8
+    if reverse:
+        arr.reverse()
+    return arr
+
+
 def shell_sort(arr, visualize=True, reverse=False):
     """Sort in place by gapped insertion using a halving gap sequence."""
     gap = len(arr) // 2
@@ -278,7 +301,7 @@ def _main(argv=None):
     parser.add_argument("--no-visualization", action="store_true", help="Sort and print the result without animation")
     parser.add_argument(
         "--algorithm",
-        choices=("bubble", "insertion", "selection", "merge", "quick", "heap", "shell", "counting"),
+        choices=("bubble", "insertion", "selection", "merge", "quick", "heap", "shell", "counting", "radix"),
         help="Run an algorithm directly without prompting (useful for scripts)",
     )
     parser.add_argument("--delay", type=animation_delay, default=0.2, help="Animation frame delay in seconds (0–10)")
@@ -302,7 +325,7 @@ def _main(argv=None):
     if args.json or args.output:
         if args.algorithm is None:
             parser.error("--json requires --algorithm")
-        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort}
+        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort}
         try:
             result = functions[args.algorithm](args.values.copy(), visualize=False, reverse=args.descending)
         except ValueError as exc:
@@ -329,6 +352,7 @@ def _main(argv=None):
         "6": ("Heap Sort", heap_sort),
         "7": ("Shell Sort", shell_sort),
         "8": ("Counting Sort", counting_sort),
+        "9": ("Radix Sort", radix_sort),
     }
 
     visualize = not args.no_visualization and args.max_frames != 0
@@ -352,10 +376,11 @@ def _main(argv=None):
             "heap": "6",
             "shell": "7",
             "counting": "8",
+            "radix": "9",
         }[args.algorithm]
 
     if choice not in algorithms:
-        print("Invalid choice. Please run the program again and select 1, 2, 3, 4, 5, 6, 7, or 8.")
+        print("Invalid choice. Please run the program again and select 1, 2, 3, 4, 5, 6, 7, 8, or 9.")
         return 2
 
     algo_name, algo_func = algorithms[choice]

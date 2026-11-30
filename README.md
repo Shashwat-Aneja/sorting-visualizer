@@ -120,3 +120,5 @@ Sorting inputs are limited to 100000 values. Values files are read as regular fi
 `--algorithm counting` adds integer counting sort, including negative and repeated values and descending order. It bounds allocation to a value span of 1,000,000 and the existing 100,000-value input limit. This educational algorithm renders its final counted array and respects normal animation controls.
 
 `--unique` sorts distinct integer values with any algorithm, in either direction. Input limits apply before deduplication. JSON/output reports add original `input_count` and `unique_count`; defaults keep duplicate values.
+
+`--algorithm radix` (interactive option 9) sorts signed 64-bit integers in at most eight base-256 passes, supports descending/distinct modes and shares the 100,000-value input limit. Animation renders each digit pass and respects the existing frame budget. Larger integers remain supported by comparison algorithms.
