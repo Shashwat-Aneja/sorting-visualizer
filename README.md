@@ -122,3 +122,5 @@ Sorting inputs are limited to 100000 values. Values files are read as regular fi
 `--unique` sorts distinct integer values with any algorithm, in either direction. Input limits apply before deduplication. JSON/output reports add original `input_count` and `unique_count`; defaults keep duplicate values.
 
 `--algorithm radix` (interactive option 9) sorts signed 64-bit integers in at most eight base-256 passes, supports descending/distinct modes and shares the 100,000-value input limit. Animation renders each digit pass and respects the existing frame budget. Larger integers remain supported by comparison algorithms.
+
+`--algorithm comb` (interactive choice 10) demonstrates shrinking-gap comb sorting. Supports ascending/descending, unique inputs, JSON/export and shared animation-frame budgets. Worst-case time is quadratic; gap passes use constant auxiliary space.
