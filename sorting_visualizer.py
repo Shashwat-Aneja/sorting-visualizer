@@ -109,6 +109,21 @@ def radix_sort(arr, visualize=True, reverse=False):
     return arr
 
 
+def comb_sort(arr, visualize=True, reverse=False):
+    gap = len(arr)
+    swapped = True
+    while gap > 1 or swapped:
+        gap = max(1, gap * 10 // 13)
+        swapped = False
+        for index in range(len(arr) - gap):
+            other = index + gap
+            if _less(arr[other], arr[index], reverse):
+                arr[index], arr[other] = arr[other], arr[index]
+                swapped = True
+                render_step(arr, "Comb Sort", visualize)
+    return arr
+
+
 def shell_sort(arr, visualize=True, reverse=False):
     """Sort in place by gapped insertion using a halving gap sequence."""
     gap = len(arr) // 2
@@ -301,7 +316,7 @@ def _main(argv=None):
     parser.add_argument("--no-visualization", action="store_true", help="Sort and print the result without animation")
     parser.add_argument(
         "--algorithm",
-        choices=("bubble", "insertion", "selection", "merge", "quick", "heap", "shell", "counting", "radix"),
+        choices=("bubble", "insertion", "selection", "merge", "quick", "heap", "shell", "counting", "radix", "comb"),
         help="Run an algorithm directly without prompting (useful for scripts)",
     )
     parser.add_argument("--delay", type=animation_delay, default=0.2, help="Animation frame delay in seconds (0–10)")
@@ -325,7 +340,7 @@ def _main(argv=None):
     if args.json or args.output:
         if args.algorithm is None:
             parser.error("--json requires --algorithm")
-        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort}
+        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort, "comb": comb_sort}
         try:
             result = functions[args.algorithm](args.values.copy(), visualize=False, reverse=args.descending)
         except ValueError as exc:
@@ -353,6 +368,7 @@ def _main(argv=None):
         "7": ("Shell Sort", shell_sort),
         "8": ("Counting Sort", counting_sort),
         "9": ("Radix Sort", radix_sort),
+        "10": ("Comb Sort", comb_sort),
     }
 
     visualize = not args.no_visualization and args.max_frames != 0
@@ -377,10 +393,11 @@ def _main(argv=None):
             "shell": "7",
             "counting": "8",
             "radix": "9",
+            "comb": "10",
         }[args.algorithm]
 
     if choice not in algorithms:
-        print("Invalid choice. Please run the program again and select 1, 2, 3, 4, 5, 6, 7, 8, or 9.")
+        print("Invalid choice. Please run the program again and select 1, 2, 3, 4, 5, 6, 7, 8, 9, or 10.")
         return 2
 
     algo_name, algo_func = algorithms[choice]
