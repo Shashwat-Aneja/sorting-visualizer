@@ -1,6 +1,7 @@
 import stat
 import os
 import tempfile
+from collections import Counter
 import argparse
 import re
 from pathlib import Path
@@ -308,6 +309,11 @@ def export_sorted_json(payload, destination, source=None):
                 pass
 
 
+def verify_sorted_result(original, result, reverse=False):
+    if Counter(original) != Counter(result) or any(_less(result[i], result[i - 1], reverse) for i in range(1, len(result))):
+        raise ValueError("Sorting verification failed: result must be ordered and preserve every input value.")
+
+
 def _main(argv=None):
     parser = argparse.ArgumentParser(description="Visualize sorting algorithms in the terminal")
     inputs = parser.add_mutually_exclusive_group()
@@ -325,6 +331,7 @@ def _main(argv=None):
     parser.add_argument("--output", help="Atomically save sorted JSON; implies unattended JSON mode and requires --algorithm")
     parser.add_argument("--max-frames", type=int, help="Maximum animated frames while allowing the sort to finish; zero disables animation")
     parser.add_argument("--unique", action="store_true", help="Sort distinct input values and disclose the original population")
+    parser.add_argument("--verify", action="store_true", help="Verify ordering and multiset preservation before publishing a result")
     args = parser.parse_args(argv)
     if args.max_frames is not None and args.max_frames < 0:
         parser.error("--max-frames must be non-negative")
@@ -345,7 +352,14 @@ def _main(argv=None):
             result = functions[args.algorithm](args.values.copy(), visualize=False, reverse=args.descending)
         except ValueError as exc:
             parser.error(str(exc))
+        if args.verify:
+            try:
+                verify_sorted_result(args.values, result, args.descending)
+            except ValueError as exc:
+                parser.error(str(exc))
         payload = {"algorithm": args.algorithm, "values": result}
+        if args.verify:
+            payload["verified"] = True
         if args.unique:
             payload.update(input_count=input_count, unique_count=len(result))
         if args.output:
@@ -416,6 +430,11 @@ def _main(argv=None):
         FRAME_DELAY.reset(token)
         FRAME_BUDGET.reset(budget_token)
 
+    if args.verify:
+        try:
+            verify_sorted_result(arr, sorted_arr, args.descending)
+        except ValueError as exc:
+            parser.error(str(exc))
     if visualize:
         clear_console()
     print(f"{algo_name} Completed 🎉")
