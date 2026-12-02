@@ -124,3 +124,5 @@ Sorting inputs are limited to 100000 values. Values files are read as regular fi
 `--algorithm radix` (interactive option 9) sorts signed 64-bit integers in at most eight base-256 passes, supports descending/distinct modes and shares the 100,000-value input limit. Animation renders each digit pass and respects the existing frame budget. Larger integers remain supported by comparison algorithms.
 
 `--algorithm comb` (interactive choice 10) demonstrates shrinking-gap comb sorting. Supports ascending/descending, unique inputs, JSON/export and shared animation-frame budgets. Worst-case time is quadratic; gap passes use constant auxiliary space.
+
+`--verify` checks sorted order and full multiset preservation before printing final results or replacing JSON exports. In JSON mode successful verification adds `verified: true`. Verification follows `--unique` selection and respects descending order; a failed algorithm returns a usage error and preserves an existing export. The extra multiset check uses linear auxiliary space.
