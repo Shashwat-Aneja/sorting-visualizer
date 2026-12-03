@@ -126,3 +126,5 @@ Sorting inputs are limited to 100000 values. Values files are read as regular fi
 `--algorithm comb` (interactive choice 10) demonstrates shrinking-gap comb sorting. Supports ascending/descending, unique inputs, JSON/export and shared animation-frame budgets. Worst-case time is quadratic; gap passes use constant auxiliary space.
 
 `--verify` checks sorted order and full multiset preservation before printing final results or replacing JSON exports. In JSON mode successful verification adds `verified: true`. Verification follows `--unique` selection and respects descending order; a failed algorithm returns a usage error and preserves an existing export. The extra multiset check uses linear auxiliary space.
+
+`--compare merge,comb` compares 2–10 distinct algorithms on identical selected inputs, disables animation, verifies every result, and emits JSON with results and elapsed seconds. Supports descending, unique selection and atomic `--output`. Comparisons are limited to 2000 selected values; timings are observations, not portable performance guarantees. No result/export is published if an algorithm fails verification.
