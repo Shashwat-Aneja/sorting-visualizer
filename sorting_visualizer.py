@@ -332,6 +332,7 @@ def _main(argv=None):
     parser.add_argument("--max-frames", type=int, help="Maximum animated frames while allowing the sort to finish; zero disables animation")
     parser.add_argument("--unique", action="store_true", help="Sort distinct input values and disclose the original population")
     parser.add_argument("--verify", action="store_true", help="Verify ordering and multiset preservation before publishing a result")
+    parser.add_argument("--compare", help="Compare 2–10 comma-separated algorithms on at most 2000 selected values; emits verified JSON")
     args = parser.parse_args(argv)
     if args.max_frames is not None and args.max_frames < 0:
         parser.error("--max-frames must be non-negative")
@@ -344,6 +345,26 @@ def _main(argv=None):
     input_count = len(args.values)
     if args.unique:
         args.values = list(dict.fromkeys(args.values))
+    if args.compare is not None:
+        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort, "comb": comb_sort}
+        names = [name.strip() for name in args.compare.split(",")]
+        if args.algorithm is not None or not 2 <= len(names) <= 10 or len(set(names)) != len(names) or any(name not in functions for name in names) or len(args.values) > 2000:
+            parser.error("--compare requires 2–10 distinct known algorithms, no --algorithm, and at most 2000 selected values")
+        results = []
+        try:
+            for name in names:
+                started = time.perf_counter()
+                values = functions[name](args.values.copy(), visualize=False, reverse=args.descending)
+                elapsed = time.perf_counter() - started
+                verify_sorted_result(args.values, values, args.descending)
+                results.append({"algorithm": name, "values": values, "elapsed_seconds": elapsed})
+            payload = {"comparison": results, "input_count": input_count, "selected_count": len(args.values), "descending": args.descending, "verified": True}
+            if args.output:
+                export_sorted_json(payload, args.output, args.values_file)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(payload))
+        return 0
     if args.json or args.output:
         if args.algorithm is None:
             parser.error("--json requires --algorithm")
