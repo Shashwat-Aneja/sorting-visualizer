@@ -141,6 +141,19 @@ def shell_sort(arr, visualize=True, reverse=False):
     return arr
 
 
+def gnome_sort(arr, visualize=True, reverse=False):
+    """Walk adjacent inversions backward; in-place and stable for equal values."""
+    index = 1
+    while index < len(arr):
+        if index == 0 or not _less(arr[index], arr[index - 1], reverse):
+            index += 1
+        else:
+            arr[index - 1], arr[index] = arr[index], arr[index - 1]
+            render_step(arr, "Gnome Sort: adjacent swap", visualize)
+            index -= 1
+    return arr
+
+
 def bubble_sort(arr, visualize=True, reverse=False):
     n = len(arr)
     for i in range(n):
@@ -322,7 +335,7 @@ def _main(argv=None):
     parser.add_argument("--no-visualization", action="store_true", help="Sort and print the result without animation")
     parser.add_argument(
         "--algorithm",
-        choices=("bubble", "insertion", "selection", "merge", "quick", "heap", "shell", "counting", "radix", "comb"),
+        choices=("bubble", "insertion", "selection", "merge", "quick", "heap", "shell", "counting", "radix", "comb", "gnome"),
         help="Run an algorithm directly without prompting (useful for scripts)",
     )
     parser.add_argument("--delay", type=animation_delay, default=0.2, help="Animation frame delay in seconds (0–10)")
@@ -346,7 +359,7 @@ def _main(argv=None):
     if args.unique:
         args.values = list(dict.fromkeys(args.values))
     if args.compare is not None:
-        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort, "comb": comb_sort}
+        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort, "comb": comb_sort, "gnome": gnome_sort}
         names = [name.strip() for name in args.compare.split(",")]
         if args.algorithm is not None or not 2 <= len(names) <= 10 or len(set(names)) != len(names) or any(name not in functions for name in names) or len(args.values) > 2000:
             parser.error("--compare requires 2–10 distinct known algorithms, no --algorithm, and at most 2000 selected values")
@@ -368,7 +381,7 @@ def _main(argv=None):
     if args.json or args.output:
         if args.algorithm is None:
             parser.error("--json requires --algorithm")
-        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort, "comb": comb_sort}
+        functions = {"bubble": bubble_sort, "insertion": insertion_sort, "selection": selection_sort, "merge": merge_sort, "quick": quick_sort, "heap": heap_sort, "shell": shell_sort, "counting": counting_sort, "radix": radix_sort, "comb": comb_sort, "gnome": gnome_sort}
         try:
             result = functions[args.algorithm](args.values.copy(), visualize=False, reverse=args.descending)
         except ValueError as exc:
@@ -404,6 +417,7 @@ def _main(argv=None):
         "8": ("Counting Sort", counting_sort),
         "9": ("Radix Sort", radix_sort),
         "10": ("Comb Sort", comb_sort),
+        "11": ("Gnome Sort", gnome_sort),
     }
 
     visualize = not args.no_visualization and args.max_frames != 0
@@ -429,10 +443,11 @@ def _main(argv=None):
             "counting": "8",
             "radix": "9",
             "comb": "10",
+            "gnome": "11",
         }[args.algorithm]
 
     if choice not in algorithms:
-        print("Invalid choice. Please run the program again and select 1, 2, 3, 4, 5, 6, 7, 8, 9, or 10.")
+        print("Invalid choice. Please run the program again and select 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, or 11.")
         return 2
 
     algo_name, algo_func = algorithms[choice]
